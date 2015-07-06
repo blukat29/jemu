@@ -12,6 +12,7 @@ var regs = null;
 var old_regs = null;
 var flags = {};
 var run_id;
+var vars = [];
 
 var esp_pointer = '<span id="ptr-esp">esp</span>';
 var ebp_pointer = ' <span id="ptr-ebp">ebp</span>';
@@ -308,6 +309,29 @@ function pause_emulator() {
   $("#btn-pause").addClass("disabled");
 }
 
+function add_variable() {
+  var idx = vars.length;
+  var name = $("#newVarName").val();
+  var size = $("#newVarSize").val();
+  var data = $("#newVarData").val();
+  console.log(name);
+
+  var e = $("#variables");
+  var form = $('<form action="javascript:void(0);" class="form-inline"></form>')
+             .append($('<div class="form-group" id="var' + idx + '"></div>'));
+  var l_name = $('<input type="text" class="form-control input-sm" size="10" disabled>').val(name);
+  var l_size = $('<input type="text" class="form-control input-sm" size="6" disabled>').val(size);
+  var l_data = $('<input type="text" class="form-control input-sm" size="36" disabled>').val(data);
+  form.append(l_name).append(l_size).append(l_data);
+  e.prepend(form);
+
+  vars.append({
+    name: name,
+    size: size,
+    data: data
+  });
+}
+
 function syscall_handler(ctx) {
   console.log("syscall");
 }
@@ -364,6 +388,9 @@ $(document).ready(function() {
   $("#btn-run").click(run_emulator);
   $("#btn-pause").click(pause_emulator);
   $("#select-example").change(load_example);
-  $("#btn-clear").click(clear_console);
+  $("#btn-addvar").click(add_variable);
+
+  $("#select-example").val("sum.asm");
+  load_example();
 });
 
